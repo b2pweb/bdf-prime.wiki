@@ -230,7 +230,7 @@ class User extends Model
 ### Mapper
 
 The mapper declare table and connection, property to database column mapping and also custom filter or query for querying database.
-For advanced configure of mapper see [Advanced Mapper usage](./Mapper.md).
+For advanced configure of mapper see [Advanced Mapper usage](./Mapper).
 
 ```php
 <?php

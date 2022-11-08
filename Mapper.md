@@ -548,7 +548,7 @@ $foo->updatedBy(); // = 123
 
 ### Custom behavior
 
-To create a custom behavior, simply implement [`Bdf\Prime\Behaviors\BehaviorInterface`](blob/2.1/src/Behaviors/BehaviorInterface.php).
+To create a custom behavior, simply implement [`Bdf\Prime\Behaviors\BehaviorInterface`](../blob/2.1/src/Behaviors/BehaviorInterface.php).
 
 This interface has 3 methods :
 - `changeSchema(FieldBuilder $builder): void` for adding or modifying fields

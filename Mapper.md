@@ -1,6 +1,6 @@
 # Advanced Mapper usage
 
-This page show all advanced usage available on a mapper class.
+This page shows all advanced usage available on a [`Mapper`](../blob/2.1/src/Mapper/Mapper.php) class.
 
 ## Quick list
 
@@ -115,7 +115,7 @@ class UserMapper extends Mapper
 
 ## Declaring fields
 
-To declare fields, you must override method `buildFields(FieldBuilder $builder): void` and calling methods of `FieldBuilder`.
+To declare fields, you must override method `buildFields(FieldBuilder $builder): void` and calling methods of [`FieldBuilder`](../blob/2.1/src/Mapper/Builder/FieldBuilder.php).
 
 ### Type declarations
 
@@ -123,7 +123,7 @@ To declare a field, you need first to call `add()` or one of the method above to
 Those methods takes default value as last parameter. 
 The field name must match with entity property name. All fields visibility (i.e. `public`, `protected`, `private`) are supported.
 
-To use a custom type, see [Declare a custom type](./custom-type.md)
+To use a custom type, see [Declare a custom type](./Custom-type)
 
 | Method name       | MySQL type                                                                  | PHP Type            | Comment                                                                                                                                                                                                                                                                                                    |
 |-------------------|-----------------------------------------------------------------------------|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -388,7 +388,7 @@ class AvatarMapper extends Mapper
 
 ## Declaring indexes
 
-Indexes can be declared by overriding method `buildIndexes(IndexBuilder $builder): void`.
+Indexes can be declared by overriding method `buildIndexes(IndexBuilder $builder): void`, and calling methods of [`IndexBuilder`](../blob/2.1/src/Mapper/Builder/IndexBuilder.php).
 The index name can be manually set, or let prime generates it.
 
 > Note: builder use entity property name as field name, but also supports database identifier.
@@ -430,14 +430,14 @@ To define behaviors, you need to override method `getDefinedBehaviors(): array` 
 
 ### Available behaviors
 
-#### SoftDeleteable
+#### [SoftDeleteable](../blob/2.1/src/Behaviors/SoftDeleteable.php)
 
 The soft deleteable behavior allows you to “soft delete” objects,
 filtering them at SELECT time by marking them as with a timestamp,
 but not explicitly removing them from the database.
 
 By default, the field `deletedAt` will be added with type `dateTime`.
-To search deleted entities, use `EntityRepository::withoutConstraints()` before create the query.
+To search deleted entities, use [`EntityRepository::withoutConstraints()`](../blob/2.1/src/Repository/EntityRepository.php#L467) before create the query.
 
 ```php
 <?php
@@ -467,7 +467,7 @@ User::withoutConstraints()->refresh($user) === null; // You can access to entity
 User::withoutConstraints()->delete($user); // You can also skip behavior using the same method
 ```
 
-#### Timestampable
+#### [Timestampable](../blob/2.1/src/Behaviors/Timestampable.php)
 
 The timestampable behavior allows you to keep track of the date of creation and last update of your model objects.
 
@@ -505,7 +505,7 @@ $user->setRoles([1, 5])->save();
 $user->updatedAt(); // = new DateTime('now')
 ```
 
-#### Blameable
+#### [Blameable](../blob/2.1/src/Behaviors/Blameable.php)
 
 The blameable behavior automates the update of username or user reference fields on the entities or documents.
 It works similar to timestampable behavior.
@@ -548,7 +548,7 @@ $foo->updatedBy(); // = 123
 
 ### Custom behavior
 
-To create a custom behavior, simply implement `Bdf\Prime\Behaviors\BehaviorInterface`.
+To create a custom behavior, simply implement [`Bdf\Prime\Behaviors\BehaviorInterface`](blob/2.1/src/Behaviors/BehaviorInterface.php).
 
 This interface has 3 methods :
 - `changeSchema(FieldBuilder $builder): void` for adding or modifying fields

@@ -20,6 +20,7 @@ List all overridable methods used to declare entity mapping and fine tune behavi
 - [`sequence(): array`](#sequence) : Define sequence table used to generate the primary key.
 - [`buildFields(FieldBuilder $builder)`](#declaring-fields) : Declare entity properties and database column mapping.
 - [`buildIndexes(IndexBuilder $builder)`](#declaring-indexes) : Declare indexes on database columns.
+- [`buildRelations(RelationBuilder $builder)`](#declaring-relations) : Declare relations with other entities.
 - [`getDefinedBehaviors(): array`](#behaviors) : Declare custom behavior of the entity lifecycle.
 - [`customConstraints(): array`](#adding-constraints) : Declare query filters which will always be applied on queries.
 - [`filters(): array`](#custom-filters) : Define custom query filters.
@@ -417,6 +418,115 @@ class UserMapper extends Mapper
 
     // ...
 }
+```
+
+## Declaring relations
+
+Relations between entities are declared by overriding method `buildRelations(RelationBuilder $builder): void`, and using [`RelationBuilder`](../blob/2.1/src/Relations/Builder/RelationBuilder.php).
+
+To declare a relation you first need to call `RelationBuilder::on(string $name)` to define the relations name. Related entities can be stored directly on current entity,
+in this case you need to declare a property with same name as relation name (don't forget to make is nullable). 
+Relation can also be marked as "detached", if there is no property for store relations, by calling `RelationBuilder::detached()`.
+
+> Note: a relation can be defined on en embedded field. 
+> This can be useful to ensure that foreign key is always synchronized with related entity.
+> You just need to set the related entity to ensure that the foreign key will be updated.
+
+Once relation name defined, you can set the relation type and configure it using builder methods.
+You can see below a small recap of relations types. See [Advanced relations usage](./Relations) for more information.
+
+| Method name     | Description                                                                                             | Opposite                  | Example                                                                                                                    |
+|-----------------|---------------------------------------------------------------------------------------------------------|---------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `belongsTo`     | Relation with single entity, and foreign key is stored on the current entity.                           | `hasOne` or `hasMany`     | `$builder->on('admin')->belongTo(User::class, 'admin.id')`                                                                 |
+| `hasOne`        | Relation with single entity when foreign key is the primary key.                                        | `belongsTo`               | `$builder->on('credentials')->hasOne(Credentials::class . '::userId')`                                                     |
+| `hasMany`       | Relation with multiple entities when foreign key is the primary key.                                    | `belongsTo`               | `$builder->on('administrated')->hasMany(Group::class . '::admin.id')`                                                      |
+| `belongsToMany` | Many to many relation, using a join table.                                                              |                           | `$builder->on('groups')->belongsToMany(Group::class)->through(UserGroup::class, 'userId', 'groupId')`                      |
+| `morphTo`       | Same as `belongsTo` but supporting multiple entity type, depending on value of a discriminator field.   | `morphOne` or `morphMany` | `$builder->on('uploader')->morphTo('uploaderId', 'uploaderType', ['admin' => AdminUser::class, 'user' => WebUser::class])` |
+| `morphOne`      | Same as `hasOne` with additional constrain on the discriminator field to match with `morphTo` mapping.  | `morphTo`                 | `$builder->on('credentials')->morphOne(PublicKeyCrendentials::class . '::userId', 'credentialsType=pubkey')`               |
+| `morphMany`     | Same as `hasMany` with additional constrain on the discriminator field to match with `morphTo` mapping. | `morphTo`                 | `$builder->on('uploads')->morphMany(UploadedFile::class . '::uploaderId', 'uploaderType=user')`                            |
+| `inherit`       | Declare a relation which will be configured on sub-class.                                               | N/A                       | `$builder->on('target')->inherit('targetId')`                                                                              |
+| `custom`        | Declare a relation using a custom implementation.                                                       | N/A                       | `$builder->on('target')->custom(MyRelationType::class, ['keys' => ['target.foo', 'target.bar']])`                          |
+
+Relation options:
+- `through` : Define join table. Only compatible with `belongsToMany`
+- `entity` : Define the relation entity. Useful for `custom` relation
+- `option` : Define custom relation option
+- `morph` : Define discriminator field and discriminator value constraint
+- `constraints` : Define filters which will always be applied on relation query or join
+- `detached` : Mark relation as detached
+- `saveStrategy` : Strategy to use when `EntityRelation::saveAll()` is called
+  - With `Relation::SAVE_STRATEGY_REPLACE` all previous relations will be deleted, replaced with new one (default value)
+  - With `Relation::SAVE_STRATEGY_ADD` previous relations will not be purged, and new one will be added
+- `wrapAs` : Define the collection class to use instead of array for store loaded entities
+- `mode` : When used with value `RelationBuilder::MODE_EAGER`, the relation will always be loaded unless `Query::without()` is called
+
+Example:
+
+```php
+<?php
+
+use Bdf\Prime\Mapper\Mapper;
+use Bdf\Prime\Mapper\Builder\FieldBuilder;
+use Bdf\Prime\Relations\Builder\RelationBuilder;
+
+class GroupMapper extends Mapper
+{
+    // ...
+
+    public function buildFields(FieldBuilder $builder): void
+    {
+        $builder
+            ->integer('id')->autoincrement()
+            ->embedded('admin', User::class, function (FieldBuilder $builder) {
+                $builder->integer('id')->alias('admin_id');
+            })
+            ->string('name')
+        ;
+    }
+    
+    public function buildRelations(RelationBuilder $builder): void
+    {
+        $builder
+            // Use an embedded entity as relation
+            // "admin" field will be loaded by using "admin_id" column as foreign key
+            ->on('admin')->belongsTo(User::class, 'admin.id')
+            
+            // Many-to-many relation, using a join table
+            // Note: UserGroup entity and UserGroupMapper should be declared
+            // Use detached to not store user list into group entity
+            ->on('users')
+                ->belongsToMany(User::class)
+                ->through(UserGroup::class, 'groupId', 'userId')
+                ->detached()
+        ;
+    }
+
+    // ...
+}
+
+$group = Group::findById($gid);
+
+// Load the admin relation
+// Will execute query like "SELECT * FROM users WHERE id = {$group->admin()->id()} LIMIT 1"
+$group->load('admin'); 
+$group->admin(); // Admin entity retrieved from database
+
+// Use a detached relation. load() is not allowed
+// Will execute query like "SELECT * FROM users INNER JOIN user_group ON user_group.user_id = users.id WHERE user_group.group_id = {$group->id()}"
+$group->relation('users')->all(); // Get all users of the group
+
+// Relation can be used as query filter
+// The query builder will automatically add required join clause to query
+// Will execute query like :
+// SELECT * FROM groups t1
+// INNER JOIN users t2 ON t1.admin_id = t2.id
+// INNER JOIN user_group t2 ON t2.group_id = t1.id
+// INNER JOIN users t3 ON t3.id = t2.user_id
+// WHERE t1.name = 'Robert' AND t3.name = 'Jean'
+Group::builder()
+    ->where('admin.name', 'Robert')
+    ->where('users.name', 'Jean')
+    ->all();
 ```
 
 ## Behaviors

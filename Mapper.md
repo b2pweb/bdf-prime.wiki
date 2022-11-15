@@ -1,38 +1,38 @@
 # Advanced Mapper usage
 
-This page shows all advanced usage available on a [`Mapper`](../blob/2.1/src/Mapper/Mapper.php) class.
+This page shows all advanced usages of a [`Mapper`](../blob/2.1/src/Mapper/Mapper.php) class.
 
 ## Quick list
 
-List all overridable methods used to declare entity mapping and fine tune behaviors.
+List all overridable methods used to declare entity mapping and refine behaviors.
 
 - `configure()` : Override to configure mapper properties by calling some internal Mapper methods :
   - `setReadOnly(bool)` - The entity will be marked as read only, so no write operations will be allowed.
-  - `disableSchemaManager()` - Disable structure upgrade using `prime:upgrade` command.
-  - `setQuoteIdentifier(bool)` - Tell the query compiler to always quote identifiers like column or table names. Useful if a reserved keyword is used as column.
-  - `setGenerator(GeneratorInterface|class-string<GeneratorInterface>)` - Define a custom primary key generator. By default, a generator will be created base on `autoincrement` or `sequence` configuration.
-  - `setRepositoryClass(class-string<RepositoryInterface>)` - Define the repository class to use for the given entity. It must take as constructor parameters :
+  - `disableSchemaManager()` - Disables structure upgrade using `prime:upgrade` command.
+  - `setQuoteIdentifier(bool)` - Tells the query compiler to always quote identifiers like column or table names. Useful if a reserved keyword is used as column.
+  - `setGenerator(GeneratorInterface|class-string<GeneratorInterface>)` - Defines a custom primary key generator. By default, a generator will be created based on `autoincrement` or `sequence` configuration.
+  - `setRepositoryClass(class-string<RepositoryInterface>)` - Defines the repository class to use for the given entity. It must take as constructor parameters :
     - `Mapper` instance
     - `ServiceLocator` instance
-    - `CacheInterface` instance, maybe null if disabled
-  - `setHydrator(MapperHydratorInterface)` - Define a custom entity hydrator.
-- [`schema(): array`](#schema-and-table-definition) : Define the table used to store entities.
-- [`sequence(): array`](#sequence) : Define sequence table used to generate the primary key.
-- [`buildFields(FieldBuilder $builder)`](#declaring-fields) : Declare entity properties and database column mapping.
-- [`buildIndexes(IndexBuilder $builder)`](#declaring-indexes) : Declare indexes on database columns.
-- [`buildRelations(RelationBuilder $builder)`](#declaring-relations) : Declare relations with other entities.
-- [`getDefinedBehaviors(): array`](#behaviors) : Declare custom behavior of the entity lifecycle.
-- [`customConstraints(): array`](#adding-constraints) : Declare query filters which will always be applied on queries.
-- [`filters(): array`](#custom-filters) : Define custom query filters.
-- [`scopes(): array`](#scopes) : Define custom query methods.
-- [`queries(): array`](#queries) : Define custom query factories or repository methods.
-- [`customEvents(RepositoryEventsSubscriberInterface $notifier)`](#registering-listeners) : Register listeners to repository events.
+    - `CacheInterface` instance, may be null if disabled
+  - `setHydrator(MapperHydratorInterface)` - Defines a custom entity hydrator.
+- [`schema(): array`](#schema-and-table-definition) : Defines the table used to store entities.
+- [`sequence(): array`](#sequence) : Defines sequence table used to generate the primary key.
+- [`buildFields(FieldBuilder $builder)`](#declaring-fields) : Declares entity properties and database columns mapping.
+- [`buildIndexes(IndexBuilder $builder)`](#declaring-indexes) : Declares indexes on database columns.
+- [`buildRelations(RelationBuilder $builder)`](#declaring-relations) : Declares relations with other entities.
+- [`getDefinedBehaviors(): array`](#behaviors) : Declares custom behaviors of the entity lifecycle.
+- [`customConstraints(): array`](#adding-constraints) : Declares query filters that will always be applied on queries.
+- [`filters(): array`](#custom-filters) : Defines custom query filters.
+- [`scopes(): array`](#scopes) : Defines custom query methods.
+- [`queries(): array`](#queries) : Defines custom query factories or repository methods.
+- [`customEvents(RepositoryEventsSubscriberInterface $notifier)`](#registering-listeners) : Registers listeners to repository events.
 
 ## Schema and table definition
 
-To declare the used table, you should implement method `schema(): array`.
+To declare the used table, you should implement the `schema(): array` method.
 
-This method return an associative array with keys :
+This method returns an associative array with keys :
 - `connection` (string) required : the connection name to use. The connection must be declared before using `ConnectionManager::declareConnection()`.
 - `database` (string) : database name to use. Use this option is not recommended. Prefer declare a connection per database instead.
 - `table` (string) required : Table name to use.
@@ -65,9 +65,9 @@ class UserMapper extends Mapper
 
 ## Sequence
 
-Prime handle usage of a sequence table to generate primary key. 
+Prime handle the use of a sequence table to generate a primary key. 
 The sequence table can be shared between multiple entities to ensure uniqueness of the generated id.
-A sequence table is a table with a single column and row which contains the last generated id. 
+A sequence table is a table with a single column and a single row that contains the last generated id. 
 Every time a new entity is inserted, this id is incremented.
 
 To use a sequence table, simply call `FieldBuilder::sequence()` method on primary key field.

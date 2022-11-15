@@ -22,7 +22,7 @@ Or you can define `b2pweb/bdf-prime` as dependency on `composer.json` :
 }
 ```
 
-Prime internally use `doctrine/dbal` version 3, so if you have some dependencies on a specific version of doctrine dbal, you can set it on `composer.json` :
+Prime internally uses `doctrine/dbal` version 3, so if you have some dependencies on a specific version of doctrine dbal, you can set it on `composer.json` :
 
 ```json
 {
@@ -45,8 +45,8 @@ composer update
 
 Both classes are the entry point of Prime :
 
-- `ConnectionManager` for the DBAL part, like connection declaration
-- `ServiceLocator` for the ORM part, like repository creation
+- `ConnectionManager` for the DBAL part, for example connection declaration
+- `ServiceLocator` for the ORM part, for example repository creation
 
 ### Instantiation
 
@@ -83,7 +83,7 @@ $repository = $prime->repository(User::class);
 
 To declare a new connection, you can call `ConnectionManager::declareConnection(string $name, string|array $parametersOrDsn)`.
 
-> Note: if a connection with same name already exists, and is already loaded, the connection will not be redeclared by calling this method.
+> Note: if a connection with the same name already exists and is already loaded, the connection will not be redeclared by calling this method.
 > You must call `ConnectionManager::removeConnection(string $name)` first.
 
 ```PHP
@@ -128,15 +128,15 @@ $connections->declareConnection('mysql', [
 | `user`             | string | The user credentials.                                                                                                                            |
 | `password`         | string | The password credentials.                                                                                                                        |
 | `path`             | string | (SQLite) The file path used by sqlite to store data.                                                                                             |
-| `url`              | string | The DSN string. All data extract from the dsn will be erased the others options.                                                                 |
+| `url`              | string | The DSN string. All data extracted from the dsn will erase the others options.                                                                 |
 | `driverOptions`    | array  | The driver options.                                                                                                                              |
 | `memory`           | bool   | (SQLite) The sqlite option for memory.                                                                                                           |
 | `unix_socket`      | string | The unix socket file.                                                                                                                            |
 | `charset`          | string | The client charset.                                                                                                                              |
 | `serverVersion`    | string | (MySQL) Define the used MySQL server version.                                                                                                    |
-| `wrapperClass`     | string | (internal) FQCN of the connection object. Must implements `Bdf\Prime\Connection\ConnectionInterface`.                                            |
+| `wrapperClass`     | string | (internal) FQCN of the connection object. Must implement `Bdf\Prime\Connection\ConnectionInterface`.                                            |
 | `driverClass`      | string | (internal) FQCN of the database driver object. Do not use directly, use `driver` or `adapter` parameter instead.                                 |
-| `shards`           | array  | Sharding connection: contains an array with shard name in key and options in value. The shard options will be merged onto the master connection. |
+| `shards`           | array  | Sharding connection: contains an array with the shard name as key and the options as value. The shard options will be merged onto the master connection. |
 | `read`             | array  | Master/slave connection: contains an array of options for the read connection.                                                                   |
 
 ## Declare entity and mapper
@@ -152,7 +152,7 @@ Two classes should be declared :
 To declare an entity you should :
 - Inherit from `Bdf\Prime\Entity\Model` (enable active record capabilities)
 - Add a property for each column
-- Those properties should be `protected` to allows optimizations on hydrator
+- Those properties should be `protected` to allow optimizations on hydrator
 - If you want to use typed properties, all properties without default value must be declared as nullable with `null` as default value
 - Add necessary getters and setters (setters are not necessary if the property is read only)
 - Add a constructor which takes as parameter an array of values, and call `$this->import($data)`
@@ -229,8 +229,7 @@ class User extends Model
 
 ### Mapper
 
-The mapper declare table and connection, property to database column mapping and also custom filter or query for querying database.
-For advanced configure of mapper see [Advanced Mapper usage](./Mapper).
+The mapper declares the connection and the table to use, the properties used for entity / database columns mapping and also custom filters or queries. For advanced configuration, see [Advanced Mapper usage](./Mapper).
 
 ```php
 <?php
@@ -247,7 +246,7 @@ class UserMapper extends Mapper
      * Schema declaration
      * 
      * Definition
-     *  - connection         : The connection name declare in connection manager (mandatory).
+     *  - connection         : The connection name declared in the connection manager (mandatory).
      *  - database           : The database name.
      *  - table              : The table name (mandatory).
      *  - tableOptions       : The table options (ex: engine => myisam).
@@ -288,7 +287,7 @@ class UserMapper extends Mapper
     public function filters() : array
     {
         return [
-            // Filter an user that has the given role
+            // Filter a user that has the given role
             'hasRole' => function (QueryInterface $query, int $role): void {
                 // Use "Like" expression because roles are stored as CSV
                 // The generated query will be "SELECT ... WHERE roles LIKE '%,[role],%'"
@@ -334,7 +333,7 @@ $loggedUser = User::builder()
 
 // Search all users with role 2, using a custom filter
 // Execute the query "SELECT * FROM users WHERE roles LIKE '%,2,%'" and iterate over entities using a walker
-// So rows will be loaded by chunk of 150 entities
+// So rows will be loaded by chunks of 150 entities
 foreach (User::builder()->where('hasRole', 2) as $user) {
     // ...
 }
@@ -344,11 +343,11 @@ foreach (User::builder()->where('hasRole', 2)->all() as $user) {
     // ...
 }
 
-// To update an entity, simple call setters and then Model::save() or Model::update()
-// Note: when calling save(), all properties will be updated, and not only changed one
+// To update an entity, simply call setters and then Model::save() or Model::update()
+// Note: when calling save(), all properties will be updated, not only the changed one
 $user->setRoles([2, 4])->save();
 
-// update() ensure that an UPDATE query will be performed and not an INSERT
+// update() ensures that an UPDATE query will be performed and not an INSERT
 // And also allows to specify properties/columns to update, to optimize query
 // Execute the query "UPDATE users SET roles = ',2,4,' WHERE id = ?"
 $user->setRoles([2, 4])->update(['roles']);

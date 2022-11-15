@@ -1,6 +1,6 @@
 # Declare a custom type
 
-This page shows how to create and declare or override a type on prime.
+This page shows how to create and declare or override a type on Prime.
 
 ## Overview
 
@@ -9,12 +9,11 @@ Prime types are used at ORM level to parse and normalize entity fields values us
 - [`TypeInterface::toDatabase()`](../blob/2.1/src/Types/TypeInterface.php#L57) : normalize entity / domain value to database value
 
 Two levels of types are available :
-- Facade types, implementing [`FacadeTypeInterface`](../blob/2.1/src/Types/FacadeTypeInterface.php), which perform extra transformation, and forward storage to an actual database type.
-  This is the base type used for declare a custom type. For example, types `json`, `simpleArray` are facade types because there forward to a platform types, `text` in this example.
-- Platform types, implements [`PlatformTypeInterface`](../blob/2.1/src/Platform/PlatformTypeInterface.php), which are low level types handled directly by the platform.
+- Facade types, implementing [`FacadeTypeInterface`](../blob/2.1/src/Types/FacadeTypeInterface.php), which performs extra transformation, and forwards storage to an actual database type. This is the base type used to declare a custom type. For example, types `json`, `simpleArray` are facade types because they forward to platform types, `text` in this example.
+- Platform types, implementing [`PlatformTypeInterface`](../blob/2.1/src/Platform/PlatformTypeInterface.php), which are low level types directly handled by the platform.
   This represents types like `int`, `string`...
 
-Types are resolved using there registered name. If a type is handled natively by the platform, the platform type will be used in place of facade type.
+Types are resolved using their registered name. If a type is natively handled by the platform, the platform type will be used in place of facade type.
 So types like array or DateTime can be emulated by facade unless platform supports it at low level.
 
 > Note: At DBAL level (or if there is no mapping associated to requested column), a type resolution using PHP value is available, 
@@ -26,13 +25,13 @@ To create a facade type, you need to extend class [`Bdf\Prime\Types\AbstractFaca
 
 Then:
 - Call parent constructor with type name (you can use `static::class` to use type class name as type name).
-- Implements `fromDatabase()` and `toDatabase()` for perform normalization and parsing database value.
-- Implements `phpType()` which define the PHP entity property type (used by entity generator). It can be a PHP type name or a class name.
-- Implements `defaultType()` which define the fallback platform type name.
+- Implements `fromDatabase()` and `toDatabase()` to normalize and parse database value.
+- Implements `phpType()` that defines the PHP entity property type (used by entity generator). It can be a PHP type name or a class name.
+- Implements `defaultType()` that defines the fallback platform type name.
 
 Example:
 
-Create a type that store a configuration class into a JSON string:
+Create a type that stores a configuration class into a JSON string:
 
 ```php
 <?php
@@ -162,14 +161,13 @@ class UserMapper extends Mapper
 
 ## Override a platform type
 
-> **Warning:** It's very discouraged to override a platform type, and can cause undefined behaviors !
+> **Warning:** It's very discouraged to override a platform type. It may cause undefined behaviors !
 
-To create a platform type, extends [`Bdf\Prime\Platform\AbstractPlatformType`](../blob/2.1/src/Platform/AbstractPlatformType.php) and implements missing methods.
-Constructor should be unmodified : type name will be injected at constructor.
+To create a platform type, extend [`Bdf\Prime\Platform\AbstractPlatformType`](../blob/2.1/src/Platform/AbstractPlatformType.php) and implement missing methods. Constructor should be unmodified : type name will be injected at constructor.
 
 Example:
 
-Type which compressed blob data.
+Type that compresses blob data.
 
 Creation:
 

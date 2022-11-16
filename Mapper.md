@@ -181,8 +181,8 @@ Extra options can be set to each field to change its behavior. Those options mus
 
 Complex tree types can be defined to unflat row data, group some columns and get a clearer entity object.
 Two types of embedded structure are available :
-- `embedded` : Simple embedded object. Takes embedded class as second parameter, and a closure as last parameter for configure embedded fields.
-- `polymorph` : Embedded object which allow multiple classes, according to a given field value. The discriminator field must be mark using `->discriminator()`.
+- `embedded` : Simple embedded object. Takes the embedded class as second parameter, and a closure as last parameter to configure embedded fields.
+- `polymorph` : Embedded object that allows multiple classes, according to a given field value. The discriminator field must be marked using `->discriminator()`.
 
 > Note: Embedded object must not be null, so the entity class must implement `InitializableInterface` and instantiate embedded fields objects.
 
@@ -389,10 +389,10 @@ class AvatarMapper extends Mapper
 
 ## Declaring indexes
 
-Indexes can be declared by overriding method `buildIndexes(IndexBuilder $builder): void`, and calling methods of [`IndexBuilder`](../blob/2.1/src/Mapper/Builder/IndexBuilder.php).
-The index name can be manually set, or let prime generates it.
+Indexes can be declared by overriding the `buildIndexes(IndexBuilder $builder): void` method and calling the [`IndexBuilder`](../blob/2.1/src/Mapper/Builder/IndexBuilder.php) methods.
+The index name can be manually set, or let Prime generate it.
 
-> Note: builder use entity property name as field name, but also supports database identifier.
+> Note: the builder uses the entity property name as field name, but also supports database identifier.
 > So you can declare an index on an undeclared field.
 
 ```php
@@ -422,18 +422,18 @@ class UserMapper extends Mapper
 
 ## Declaring relations
 
-Relations between entities are declared by overriding method `buildRelations(RelationBuilder $builder): void`, and using [`RelationBuilder`](../blob/2.1/src/Relations/Builder/RelationBuilder.php).
+Relations between entities are declared by overriding the `buildRelations(RelationBuilder $builder): void` method and using [`RelationBuilder`](../blob/2.1/src/Relations/Builder/RelationBuilder.php).
 
-To declare a relation you first need to call `RelationBuilder::on(string $name)` to define the relations name. Related entities can be stored directly on current entity,
-in this case you need to declare a property with same name as relation name (don't forget to make is nullable). 
-Relation can also be marked as "detached", if there is no property for store relations, by calling `RelationBuilder::detached()`.
+To declare a relation you first need to call `RelationBuilder::on(string $name)` to define the relations name. Related entities can directly be stored on the current entity,
+in this case you need to declare a property named like the relation (don't forget to make it nullable). 
+A relation can also be marked as "detached", if there is no property to store it, calling `RelationBuilder::detached()`.
 
 > Note: a relation can be defined on en embedded field. 
-> This can be useful to ensure that foreign key is always synchronized with related entity.
+> This can be useful to ensure that the foreign key is always synchronized with the related entity.
 > You just need to set the related entity to ensure that the foreign key will be updated.
 
-Once relation name defined, you can set the relation type and configure it using builder methods.
-You can see below a small recap of relations types. See [Advanced relations usage](./Relations) for more information.
+Once the relation name is defined, you can set the relation type and configure it using the builder's methods.
+You can see below a small recap of the relations types. See [Advanced relations usage](./Relations) for more information.
 
 | Method name     | Description                                                                                             | Opposite                  | Example                                                                                                                    |
 |-----------------|---------------------------------------------------------------------------------------------------------|---------------------------|----------------------------------------------------------------------------------------------------------------------------|
@@ -448,17 +448,17 @@ You can see below a small recap of relations types. See [Advanced relations usag
 | `custom`        | Declare a relation using a custom implementation.                                                       | N/A                       | `$builder->on('target')->custom(MyRelationType::class, ['keys' => ['target.foo', 'target.bar']])`                          |
 
 Relation options:
-- `through` : Define join table. Only compatible with `belongsToMany`
-- `entity` : Define the relation entity. Useful for `custom` relation
-- `option` : Define custom relation option
-- `morph` : Define discriminator field and discriminator value constraint
-- `constraints` : Define filters which will always be applied on relation query or join
-- `detached` : Mark relation as detached
+- `through` : Defines the join table. Only compatible with `belongsToMany`
+- `entity` : Defines the relation entity. Useful for `custom` relation
+- `option` : Defines the custom relation option
+- `morph` : Defines the discriminator field and the discriminator value constraint
+- `constraints` : Defines filters that will always be applied on the relation query or join
+- `detached` : Marks the relation as detached
 - `saveStrategy` : Strategy to use when `EntityRelation::saveAll()` is called
-  - With `Relation::SAVE_STRATEGY_REPLACE` all previous relations will be deleted, replaced with new one (default value)
-  - With `Relation::SAVE_STRATEGY_ADD` previous relations will not be purged, and new one will be added
-- `wrapAs` : Define the collection class to use instead of array for store loaded entities
-- `mode` : When used with value `RelationBuilder::MODE_EAGER`, the relation will always be loaded unless `Query::without()` is called
+  - With `Relation::SAVE_STRATEGY_REPLACE` all previous relations will be deleted, replaced with the new one (default value)
+  - With `Relation::SAVE_STRATEGY_ADD` previous relations will not be purged, and the new one will be added
+- `wrapAs` : Defines the collection class to use instead of array to store loaded entities
+- `mode` : When used with the value `RelationBuilder::MODE_EAGER`, the relation will always be loaded unless `Query::without()` is called
 
 Example:
 
@@ -531,23 +531,23 @@ Group::builder()
 
 ## Behaviors
 
-Prime Mappers allow to register behaviors, which allow change repository behavior by :
+Prime Mappers allow to register behaviors. They allow to change the repository behavior by :
 - Adding or modifying fields
 - Registering entity lifecycle events listeners
 - Adding constraints
 
-To define behaviors, you need to override method `getDefinedBehaviors(): array` and return list of requested behaviors.
+To define behaviors, you need to override the `getDefinedBehaviors(): array` method and return the list of requested behaviors.
 
 ### Available behaviors
 
 #### [SoftDeleteable](../blob/2.1/src/Behaviors/SoftDeleteable.php)
 
 The soft deleteable behavior allows you to “soft delete” objects,
-filtering them at SELECT time by marking them as with a timestamp,
+filtering them at SELECT time by marking them with a timestamp,
 but not explicitly removing them from the database.
 
-By default, the field `deletedAt` will be added with type `dateTime`.
-To search deleted entities, use [`EntityRepository::withoutConstraints()`](../blob/2.1/src/Repository/EntityRepository.php#L467) before create the query.
+By default, the `deletedAt` field will be added with the `dateTime` type.
+To search deleted entities, use [`EntityRepository::withoutConstraints()`](../blob/2.1/src/Repository/EntityRepository.php#L467) before creating the query.
 
 ```php
 <?php
@@ -579,7 +579,7 @@ User::withoutConstraints()->delete($user); // You can also skip behavior using t
 
 #### [Timestampable](../blob/2.1/src/Behaviors/Timestampable.php)
 
-The timestampable behavior allows you to keep track of the date of creation and last update of your model objects.
+The timestampable behavior allows you to keep track of the date of creation and the date of last update of your model objects.
 
 > Note: `updatedAt` field will not be updated on creation.
 
@@ -617,12 +617,12 @@ $user->updatedAt(); // = new DateTime('now')
 
 #### [Blameable](../blob/2.1/src/Behaviors/Blameable.php)
 
-The blameable behavior automates the update of username or user reference fields on the entities or documents.
+The blameable behavior automates the update of the username or user reference fields on the entities or documents.
 It works similar to timestampable behavior.
-It simply inserts the current user id (or name) into the fields created_by and updated_by.
-That way every time a model gets created, updated or deleted, you can see who did it (or who blame for that).
+It simply inserts the current user id (or name) into the created_by and updated_by fields.
+In this way, every time a model gets created, updated or deleted, you can see who did it (or who to blame for that).
 
-By default, it adds fields `createdBy` and `updatedBy` with `string` type.
+By default, it adds `createdBy` and `updatedBy` fields with `string` type.
 
 ```php
 <?php
@@ -665,11 +665,11 @@ This interface has 3 methods :
 - `subscribe(RepositoryEventsSubscriberInterface $notifier): void` for registering listeners to entity lifecycle events
 - `constraints(): array` for adding search constraints
 
-For example, we're going to create a behavior that filter entities by country, so we need to :
-- Resolve country code (= add closure at constructor parameter)
-- Save country code on entity (= add country code field on entity and listen for insert)
+For example, we're going to create a behavior that filters entities by country, so we need to :
+- Resolve the country code (= add a closure at constructor parameter)
+- Save the country code on the entity (= add a country code field on the entity and listen for insert)
 - Filter entities by country code (= add a constraint)
-- Disallow modifying an entity from an invalid country (= listen update or delete operation to throw exception if country is invalid)
+- Disallow modifying an entity from an invalid country (= listen to the update or delete operation to throw an exception if the country is invalid)
 
 ```php
 <?php
@@ -744,7 +744,7 @@ class CountryFilterBehavior implements BehaviorInterface
 }
 ```
 
-Now, it can be registered like any other behaviors on mapper :
+Now, it can be registered on the mapper as any other behavior :
 
 
 ```php
@@ -767,7 +767,7 @@ class FooMapper extends Mapper
 
 ## Adding constraints
 
-To apply query filters by default, you can override method `customConstraints(): array`. Those constraints will be added to query by calling `Query::where()`.
+To apply query filters by default, you can override the `customConstraints(): array` method. Those constraints will be added to the query by calling `Query::where()`.
 
 ```php
 <?php
@@ -800,10 +800,10 @@ null === User::refresh($user); // User is not enabled, so it's filtered
 
 ## Custom filters
 
-You can declare custom filters by overriding method `filters(): array`. Once declared, it can be used on all queries 
+You can declare custom filters by overriding the `filters(): array` method. Once declared, it can be used on all queries. 
 Custom filters can be used to refactor complex filters into a single filter, or hide database structure / data format for searching entities.
 
-A filter is declared using array key as name, and a closure with query as first parameter, and filter value as second.  This closure must return nothing.
+A filter is declared using the array key as name, and a closure with the query as the first parameter and the filter value as the second one. This closure must return nothing.
 Prototype: `Closure(Query $query, mixed $value): void`
 
 ```php
@@ -845,9 +845,9 @@ User::where('hasOneRole', [3, 4])->all(); // All users will have role 3 or 4
 
 ## Scopes
 
-A scope is an extension system for declare query and repository methods. To declare scopes, simply overrides `scopes(): array`.
+A scope is an system extension to declare query and repository methods. To declare scopes, simply override `scopes(): array`.
 
-A scope is declared using array key as name, and a closure with query as first parameter, and arbitrary extra parameters, and can return anything.
+A scope is declared using the array key as name, and a closure with the query as the first parameter, and arbitrary extra parameters, and can return anything.
 
 ```php
 <?php
@@ -911,9 +911,9 @@ User::search('foo bar email:test@test.fr'); // Call a scope with an argument
 
 ## Queries
 
-You can also define custom query factory, or repository methods by overriding method `public function queries(): array`.
-It works like `scopes`, but takes repository at first parameter instead of query, and cannot be called from a query instance.
-This method allow you to use optimised query, or any custom query classes instead of `Bdf\Prime\Query\Query`.
+You can also define a custom query factory, or repository methods by overriding the `public function queries(): array` method.
+It works like `scopes`, but takes the repository as the first parameter instead of the query, and cannot be called from a query instance.
+This method allow you to use optimised query, or any custom query class instead of `Bdf\Prime\Query\Query`.
 
 ```php
 <?php
@@ -964,11 +964,11 @@ $bulkInsert->execute();
 ## Registering listeners
 
 You can also register listeners to entity lifecycle events without creating a behavior by overriding `customEvents(RepositoryEventsSubscriberInterface $notifier): void`.
-The `$notifier` parameter is a builder for registering new events listeners. All listeners take as first parameter the entity instance, and the repository as second.
+The `$notifier` parameter is a builder for new events listeners registration. All the listeners take the entity instance as the first parameter, and the repository as the second one.
 
 | Method name | Event description                                                                             | Parameters (excluding entity and repository)                                                                                                                                                                             | Return value behavior                                               |
 |-------------|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| `loaded`    | The entity has been retrieved from database. This event is triggered on every query results.  | None                                                                                                                                                                                                                     | Skip following event on `false` without extra effects.              |
+| `loaded`    | The entity has been retrieved from database. This event is triggered on every query result.   | None                                                                                                                                                                                                                     | Skip following event on `false` without extra effects.              |
 | `saving`    | Method `save()` has been call on the entity. Note: other write events will also be triggered. | `?bool $isNew` : `true` if the PK is not set, and an insert will be perform; `false` if the PK is set, and an update will be perform; `null` when cannot resolve entity state, and a replace will be performed.          | Return `false` to cancel save (no write operation will be perform). |
 | `saved`     | The entity has been successfully saved.                                                       | `?bool $isNew` and `int $count`. The `$isNew` parameter is same as previous listener. `$count` is the number of affected rows by write operation (0 on no-op, 1 on successful insert or update, 2 on successful replace. | Skip following event on `false` without extra effects.              |
 | `inserting` | The entity will be inserted.                                                                  | None                                                                                                                                                                                                                     | Return `false` to cancel insert.                                    |

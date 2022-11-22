@@ -162,6 +162,83 @@ An instance of [`StructureUpgraderInterface`](../blob/2.1/src/Schema/StructureUp
 - `truncate` : Empties the table
 - `drop` : Completely remove table and its sequence table
 
+### Custom and optimised queries
+
+To see queries usage, read [Queries](./Queries).
+
+To create custom queries, or call optimised queries, you need to use [`RepositoryQueryFactory`](../blob/2.1/src/Repository/RepositoryQueryFactory.php).
+You can access to this object by calling `RepositoryInterface::queries()`, or directly call the method from repository instance, which forward method calls to this object.
+
+To create a configured (i.e. with configured table name and preprocessor) custom query, you can call `RepositoryQueryFactory::make()` with query class name.
+The [`Query`](./Queries#query) instance can be retrieved by calling `RepositoryQueryFactory::builder()`.
+
+Some additional utility methods are also available :
+- `RepositoryQueryFactory::keyValue()` : Create a [`KeyValueQuery`](./Queries#keyvaluequery) if supported by the repository (i.e. has no constraints).
+  A filter can be set directly on methods parameters, which will call `KeyValueQueryInterface::where()`.
+- `RepositoryQueryFactory::countKeyValue()` : Works like `RepositoryQueryFactory::keyValue()`, but execute directly `KeyValueQueryInterface::count()`, and save query instance. So compiled query can be reused.
+- `RepositoryQueryFactory::findById()` : Find an entity by its primary key. In case of composite key, an array should be passed with all key components. The internal executed query instance is saved, so compiled query will be reused.
+   This method is the recommended way for get an entity by its PK.
+- `RepositoryQueryFactory::entities()` Refresh a list of entities from database.
+
+```php
+$repository = $prime->repository(User::class);
+
+// Directly call optimised PK query from repository instance
+$user = $repository->findById(42);
+
+// Save as above, but access to RepositoryQueryFactory object before
+$user = $repository->queries()->findById(42);
+
+// Count users with a login equals to 'robert'
+$repository->queries()->countKeyValue('login', 'robert');
+
+// Perform a simple key-value filter query
+$repository->queries()->keyValue('login', 'jean')->first();
+
+// Same as above but with array filter
+$repository->queries()->keyValue(['login' => 'jean'])->first();
+
+// Create a custom query
+$query = $repository->queries()->make(BulkInsertQuery::class)->columns(['login', 'password', 'name', 'roles'])->bulk();
+
+foreach ($rows as $row) {
+    $query->values($row);
+}
+
+$query->execute();
+```
+
+### Writer
+
+When you only need to handle write operation, you can use [`WriterInterface`](../blob/2.1/src/Repository/Write/WriterInterface.php) object.
+This object can be accessed using `RepositoryInterface::writer()`. It provides a method for each write operation : `insert`, `update` and `delete`.
+
+The writer can be wrapped into a [`BufferedWriter`](../blob/2.1/src/Repository/Write/BufferedWriter.php) which act as unit of works for a single repository.
+So it stack all writes in memory, before applying all by calling `BufferedWriterInterface::flush()`.
+
+> Note: `BufferedWriter` will not use internally transactions, so to ensure that write operation are atomic, don't forget to call `EntityRepository::transaction()`
+
+```php
+$repository = $prime->repository(User::class);
+
+// Start a transaction to ensure that write operations will be atomic
+$repository->transaction(function (EntityRepository $repository) use($toUpdate) {
+    // Create the buffered writer
+    $writer = new BufferedWriter($repository);
+    
+    // Stack operations
+    $writer->insert(new User(...));
+    $writer->insert(new User(...));
+
+    $writer->delete(User::findById(41));
+
+    $writer->update($toUpdate);
+
+    // Perform write
+    $writer->flush();
+});
+```
+
 ### Advanced operations
 
 #### Temporary change connection

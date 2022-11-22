@@ -216,7 +216,7 @@ This object can be accessed using `RepositoryInterface::writer()`. It provides a
 The writer can be wrapped into a [`BufferedWriter`](../blob/2.1/src/Repository/Write/BufferedWriter.php) which act as unit of works for a single repository.
 So it stack all writes in memory, before applying all by calling `BufferedWriterInterface::flush()`.
 
-> Note: `BufferedWriter` will not use internally transactions, so to ensure that write operation are atomic, don't forget to call `EntityRepository::transaction()`
+> Note: `BufferedWriter` will not use internally transactions, so to ensure that write operations are atomic, don't forget to call `EntityRepository::transaction()`
 
 ```php
 $repository = $prime->repository(User::class);

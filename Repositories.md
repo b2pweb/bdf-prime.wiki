@@ -152,6 +152,8 @@ if ($repository->count(['pseudo' => $pseudo])) {
 
 ### Schema upgrade
 
+See [command `prime:upgrade`](./Console#primeupgrade) for launch upgrades from CLI.
+
 Repository allows to perform schema upgrade automatically, by computing diff of declared structure on mapper with actual table structure.
 To get the upgrader utility instance, use `EntityRepository::schema()`. You can pass `true` as parameter to force creation of upgrader 
 even if schema manager is disabled on [mapper](./Mapper#quick-list).

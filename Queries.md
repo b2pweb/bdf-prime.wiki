@@ -544,6 +544,41 @@ $query->getBindings(); // ['bob', 1]
 $query->toRawSql(); // SELECT * FROM users WHERE login = 'bob' AND enabled = 1
 ```
 
+## QueryRepositoryExtension
+
+The [`QueryRepositoryExtension`](../blob/2.1/src/Query/QueryRepositoryExtension.php) class is registered on all read queries on the ORM layer.
+It's used as extension of the query, declared by the repository using `ReadCommandInterface::setExtension()`.
+
+Provided methods :
+- `get(array|mixed $key, ?array $columns = null)` : Execute a "find by primary" request. Previous configured filters will also be applied. 
+  - The first parameter is the primary key value. Can be an array of composed key.
+  - The second (optional) parameter is columns to return (i.e. `SELECT` clause).
+  - It returns the entity, or null if not exists.
+- `getOrFail(array|mixed $key, ?array $columns = null)` : Same as above, but throws an `EntityNotFoundException` if the entity is not found instead of returns null.
+- `getOrNew(array|mixed $key, ?array $columns = null)` : Same as above, but returns an empty entity instance if the entity is not found. 
+   **Note:** the returned instance will be completely empty, primary key or any other filters will not be filled automatically !
+- `with(string|array $relations)` : Define relations to load on each result entity. See [Loading relations](./Relations#loading-relations) for the format.
+  This is the recommended way for loading relations because it fixes N+1 issue.
+- `without(string|array $relations)` : Ignore loading of eager relations. See [Loading relations](./Relations#loading-relations) for more information.
+- `by(string $field, bool $combine = false)` : Indexing returned entities by given field. If `true` is passed as second parameter,
+  entities with same field value will be stacked into a list instead of be replaced. 
+
+```php
+// Get the user with id 42, which is in group 5
+User::builder()->where('groups.id', 5)->get(42);
+
+// Same as above, but throw an exception if not found
+User::builder()->where('groups.id', 5)->getOrFail(42);
+
+// Index users by their login
+$users = User::builder()->where('groups.id', 5)->by('login')->all();
+
+// Index users by their name, but stack duplicated names.
+// Also loads relation groups on each user.
+// The type of $users is : `array<string, list<User>>`.
+$users = User::with('groups.admin')->by('name', true)->all();
+```
+
 ## KeyValueQuery
 
 [`KeyValueQuery`](../blob/2.1/src/Query/Custom/KeyValue/KeyValueQuery.php) is a query type that allows only "AND equals" filters.
